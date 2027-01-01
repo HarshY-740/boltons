@@ -45,6 +45,7 @@ import time
 import codecs
 import random
 import itertools
+import operator
 from itertools import zip_longest
 from collections.abc import Mapping, Sequence, Set, ItemsView, Iterable
 
@@ -190,6 +191,39 @@ def split_iter(src, sep=None, maxsplit=None):
     if cur_group or sep is not None:
         yield cur_group
     return
+
+
+def replaced(src, old, new, count=-1):
+    """Return a list with items equal to *old* replaced by *new*.
+    As with :meth:`str.replace`, a nonnegative *count* limits replacements
+    to the first *count* matches. Negative counts replace every match.
+
+    >>> replaced([12, 7, 12], 12, 15)
+    [15, 7, 15]
+    >>> replaced([None, 3, None], None, 0, count=1)
+    [0, 3, None]
+
+    See :func:`replaced_iter` for the lazy version.
+    """
+    return list(replaced_iter(src, old, new, count))
+
+
+def replaced_iter(src, old, new, count=-1):
+    """Yield items as in :func:`replaced`, consuming *src* on demand.
+    Matches use equality, so values need not be hashable. Each match
+    yields *new* as a single item, even if it is itself iterable.
+
+    >>> list(replaced_iter([[1], [], [1]], [1], [2]))
+    [[2], [], [2]]
+    """
+    count = operator.index(count)
+    for item in src:
+        if count and item == old:
+            if count > 0:
+                count -= 1
+            yield new
+        else:
+            yield item
 
 
 def lstrip(iterable, strip_value=None):

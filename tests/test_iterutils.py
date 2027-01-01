@@ -4,6 +4,8 @@ import pytest
 
 from boltons.dictutils import OMD
 from boltons.iterutils import (first,
+                               replaced,
+                               replaced_iter,
                                split,
                                pairwise,
                                pairwise_iter,
@@ -23,6 +25,34 @@ isint = lambda x: isinstance(x, int)
 odd = lambda x: isint(x) and x % 2 != 0
 even = lambda x: isint(x) and x % 2 == 0
 is_meaning_of_life = lambda x: x == 42
+
+
+def test_replaced_unhashable_values():
+    values = [[1], [], [1]]
+    replacement = [2]
+    result = replaced(values, [1], replacement)
+    assert result == [[2], [], [2]]
+    assert result[0] is result[2] is replacement
+    assert result[1] is values[1]
+    assert values == [[1], [], [1]]
+
+
+def test_replaced_iter_consumes_only_requested_items():
+    from itertools import count, islice
+
+    source = count()
+    result = replaced_iter(source, 1, None)
+    assert list(islice(result, 3)) == [0, None, 2]
+    assert next(source) == 3
+
+
+def test_replaced_limit_counts_matches_only():
+    values = ['a', None, 'b', None]
+    assert replaced(iter(values), None, 0, count=1) == ['a', 0, 'b', None]
+    assert replaced(values, None, 0, count=0) == values
+    assert replaced(values, None, 0, count=-1) == ['a', 0, 'b', 0]
+    with pytest.raises(TypeError):
+        replaced(values, None, 0, count=1.5)
 
 
 class TestSplit:

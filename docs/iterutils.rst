@@ -27,6 +27,8 @@ present in the standard library.
 .. autofunction:: unique
 .. autofunction:: unique_iter
 .. autofunction:: redundant
+.. autofunction:: replaced
+.. autofunction:: replaced_iter
 
 Stripping and splitting
 -----------------------
